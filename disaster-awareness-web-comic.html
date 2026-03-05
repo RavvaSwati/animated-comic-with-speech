@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Meghveer Comic</title>
+  <style>
+    body {
+      background: #222;
+      color: #fff;
+      font-family: 'Comic Sans MS', cursive;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    h1 {
+      padding: 20px 0;
+    }
+    .comic {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr); /* three per row */
+      gap: 20px;
+      padding: 20px;
+      justify-items: center;
+    }
+    .panel {
+      position: relative;
+      border: 3px solid #fff;
+      overflow: hidden;
+      cursor: pointer;
+      background: #000;
+      width: 400px; /* adjusted width for 3 per row */
+      height: 400px; /* adjusted height for uniform grid */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .panel img, .panel svg {
+      max-width: 100%;
+      max-height: 100%;
+      display: block;
+    }
+    .precaution {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255,255,255,0.9);
+      color: #000;
+      padding: 6px;
+      font-weight: bold;
+      font-size: 14px;
+      border-top: 2px solid #000;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>🌩️ Meghveer — The Saviour 🌊</h1>
+  <div class="comic" id="comic"></div>
+
+  <script>
+    const panelsData = [
+      {
+        src: "https://i.postimg.cc/1V3tLKtm/1.png",
+        lines: [
+          "Meghveer: Come on, Anaya! The water is cool!",
+          "Narrator: Two siblings play happily by the riverside, unaware that fate will soon change their lives…"
+        ],
+        precaution: "Never play too close to rivers during monsoon season."
+      },
+      {
+        src: "https://i.postimg.cc/bDzNtR1x/2.png",
+        lines: [
+          "Meghveer: Hmm… those clouds look strange…",
+          "Narrator: Dark clouds roll in, changing the cheerful day into something foreboding…"
+        ],
+        precaution: "Recognize unusual cloud patterns — they can warn of sudden cloudbursts."
+      },
+      {
+        src: "https://i.postimg.cc/0Mc5dJCL/3.png",
+        lines: [
+          "Meghveer: We need to go, Anaya!",
+          "Anaya: It’s rising so fast!"
+        ],
+        precaution: "Leave riverbanks immediately if water levels rise quickly."
+      },
+      {
+        src: "https://i.postimg.cc/5j46Yfmh/4.png",
+        lines: [
+          "Meghveer: Anaya!!",
+          "Meghveer: NOOOO! ANAYA!"
+        ],
+        precaution: "During floods, stay away from fast currents — they are deadly."
+      },
+      {
+        src: "https://i.postimg.cc/Jy3z0FH7/5.png",
+        lines: [
+          "Anaya (fading): Meghveer..."
+        ],
+        precaution: "Climb to higher ground immediately when water rises."
+      },
+      {
+        src: "https://i.postimg.cc/zLYfJNBP/6.png",
+        lines: [
+          "Narrator: Meghveer studies hard, preparing for his destiny as a saviour..."
+        ],
+        precaution: "Knowledge and preparation save lives during natural disasters."
+      },
+      {
+        src: "https://i.postimg.cc/BX8ZHbPV/7.png",
+        lines: [
+          "Villagers: Meghveer! Where do we go?",
+          "Meghveer: Follow the signs! Head to the safe assembly points quickly!"
+        ],
+        precaution: "Always know your village or town’s designated safe assembly points."
+      },
+      {
+        src: "https://i.postimg.cc/HjvsrXnM/8.png",
+        lines: [
+          "Meghveer: Hold hands! Step carefully!",
+          "Meghveer: Watch for electrical hazards and avoid debris!"
+        ],
+        precaution: "During floods, beware of live wires and floating debris."
+      },
+      {
+        src: "https://i.postimg.cc/WD7sTJxh/9.png",
+        lines: [
+          "Meghveer: We'll reach them — no one is left behind.",
+          "Narrator: Using technology, Meghveer and his team locate stranded families."
+        ],
+        precaution: "Drones and technology can help in large-scale disaster response."
+      },
+      {
+        src: "https://i.postimg.cc/G87rsnLR/10.png",
+        lines: [
+          "Rescuer: I’ll wade through the water and save them myself!"
+        ],
+        precaution: "Rescue professionals use ropes and safety gear to save lives."
+      },
+      {
+        src: "https://i.postimg.cc/rdZY1Vrf/11.png",
+        lines: [
+          "Super Meghveer: Grab the rope! Don’t panic, I’ve got you!"
+        ],
+        precaution: "Stay calm and grab hold when rescuers throw you a rope."
+      },
+      {
+        src: "https://i.postimg.cc/JHZ6CjdF/12.png",
+        lines: [
+          "Meghveer: Everyone gather at the safe ground!",
+          "Villagers: We are all here, Meghveer!"
+        ],
+        precaution: "Assemble at the designated safe area during disasters."
+      },
+      {
+        src: "https://i.postimg.cc/DmXYGKyc/13.png",
+        lines: [
+          "Meghveer: Let’s count everyone to ensure no one is missing!",
+          "Villager: Yes, everyone is safe and present!"
+        ],
+        precaution: "Always do a headcount to make sure everyone is safe."
+      }
+    ];
+
+    // Speech bubble generator
+    function createBubble(text, x=20, y=20) {
+      const charCount = text.length;
+      const rectWidth = Math.min(380, 40 + charCount * 7);
+      const rectHeight = 40 + Math.floor(charCount / 40) * 20;
+      return `
+        <g class="bubble">
+          <rect x="${x}" y="${y}" rx="10" ry="10"
+                width="${rectWidth}" height="${rectHeight}"
+                fill="white" stroke="black" stroke-width="2"/>
+          <foreignObject x="${x+5}" y="${y+5}" width="${rectWidth-10}" height="${rectHeight-10}">
+            <div xmlns="http://www.w3.org/1999/xhtml"
+                 style="font-size:16px; font-family:'Comic Sans MS'; color:black; word-wrap:break-word;">
+              ${text}
+            </div>
+          </foreignObject>
+        </g>
+      `;
+    }
+
+    const comic = document.getElementById("comic");
+
+    // Build panels
+    panelsData.forEach((p, i) => {
+      const panel = document.createElement("div");
+      panel.className = "panel";
+
+      panel.innerHTML = `
+        <svg viewBox="0 0 400 400" width="100%" height="100%">
+          <image href="${p.src}" x="0" y="0" width="400" height="400"/>
+        </svg>
+        <div class="precaution">Precaution: ${p.precaution}</div>
+      `;
+
+      panel.onclick = () => playPanel(panel, p);
+      comic.appendChild(panel);
+    });
+
+    // Panel click behaviour
+    function playPanel(panel, p) {
+      const svg = panel.querySelector("svg");
+      const precautionDiv = panel.querySelector(".precaution");
+      precautionDiv.style.display = "block";
+
+      // Clear old bubbles
+      svg.querySelectorAll(".bubble").forEach(b => b.remove());
+
+      // Narration with voices
+      p.lines.forEach((line, idx) => {
+        setTimeout(() => {
+          const bubble = createBubble(line, 20, 30 + idx*80);
+          svg.insertAdjacentHTML("beforeend", bubble);
+
+          // Speak line aloud
+          speak(line);
+        }, idx * 2000);
+      });
+    }
+
+    // Text-to-Speech
+    function speak(text) {
+      const utter = new SpeechSynthesisUtterance(text);
+      if (text.includes("Narrator")) {
+        utter.voice = speechSynthesis.getVoices().find(v => v.name.includes("Female")) || null;
+        utter.pitch = 0.9;
+        utter.rate = 0.95;
+      } else if (text.includes("Anaya")) {
+        utter.voice = speechSynthesis.getVoices().find(v => v.name.includes("Female")) || null;
+        utter.pitch = 1.3;
+      } else {
+        utter.voice = speechSynthesis.getVoices().find(v => v.name.includes("Male")) || null;
+        utter.pitch = 1;
+      }
+      speechSynthesis.speak(utter);
+    }
+  </script>
+</body>
+</html>
